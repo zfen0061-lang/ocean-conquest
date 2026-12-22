@@ -130,9 +130,17 @@ test('native progression saves, resumes, and handles sidebar and background even
   game.advance(1);
   game.press('jump');
   assert.deepEqual(game.visited,['sidebar']);
+  assert.equal(game.read('screen'),'battle');
   game.handlers.Show({launch_from:'homepage',location:'sidebar_card'});
   game.advance(1);
+  game.press('sidebar');
+  game.advance(1);
   assert.ok(game.paintCalls.includes('已从侧边栏进入游戏'));
+  game.press('claim');
+  game.advance(1);
+  assert.equal(game.storage.get(saveKey).sidebarSail,true);
+  assert.equal(game.read("actions.some(action=>action.id==='claim')"),false);
+  assert.equal(boot(game.storage).read("skins.find(([id])=>id==='tidal')[2]()"),true);
   game.press('back');
   game.read('for(const node of state.nodes)if(node.owner>1)node.owner=1');
   game.advance(3);
