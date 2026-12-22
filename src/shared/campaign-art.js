@@ -83,9 +83,10 @@ function ship(c,side,front,skin='patrol'){
   const color=palette[side];
   trace(c,-8,-2.4,-24,-4.4,wakes[side],1.75);trace(c,-8,2.4,-24,4.4,wakes[side],1.75);
   c.lineWidth=1.15;
-  if(skin==='sail'){
+  if(skin==='sail'||skin==='tidal'){
     fillPath(c,[[-10,-2],[-2,-4],[7,-2],[12,0],[6,3],[-7,3]],color,'#203d42');
-    fillPath(c,[[-5,5],[-1,-8],[5,5]],'#fff1d4','#574c38');
+    const sailColor=skin==='tidal'?'#a9e2cf':'#fff1d4';
+    fillPath(c,[[-5,5],[-1,-8],[5,5]],sailColor,'#574c38');
     trace(c,-1,-8,-1,6,'#674e35',.75);
     return;
   }
