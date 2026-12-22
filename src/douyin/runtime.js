@@ -71,6 +71,7 @@ const skins=[
   ['sail','白帆快艇',()=>legacyChapterCleared(0),'通关第 1–8 场'],
   ['copper','赤铜巡洋',()=>legacyChapterCleared(3),'通关第 25–32 场'],
   ['lantern','长明灯舰',()=>cleared()>=12,'通关 12 场'],
+  ['tidal','潮汐帆',()=>profile.sidebarSail===true,'侧边栏回访领取'],
 ];
 
 let wind=false;
@@ -81,7 +82,7 @@ let statusUntil=0;
 let supportsSidebar=false;
 let newlyUnlocked='';
 
-if(typeof tt.checkScene==='function'){
+if(typeof tt.checkScene==='function'&&typeof tt.navigateToScene==='function'){
   tt.checkScene({scene:'sidebar',success:result=>{supportsSidebar=result.isExist===true;}});
 }
 
@@ -166,7 +167,7 @@ function paintHud(){
   button('menu','菜单',menuX,top,44,36,()=>{gesture=null;screen='menu';});
   if(supportsSidebar){
     const left=Math.max(8,(safe.left||0)+6);
-    button('sidebar','侧边栏',left,top,60,34,()=>{gesture=null;screen='sidebar';});
+    button('sidebar','潮汐帆',left,top,60,34,()=>{gesture=null;screen='sidebar';});
   }
   state.nodes.forEach((n,id)=>{
     const active=selected.has(id)||gesture?.sources.has(id);
@@ -202,7 +203,8 @@ function modal(title,rows,body=[]){
   rows.forEach(([id,text,callback,primary=false],i)=>button(id,text,x+18,y+48+body.length*21+i*46,w-36,38,callback,primary));
 }
 function drawMenu(){
-  const close=['back','返回',()=>{screen=state.mode==='end'?'result':'battle';}];
+  const backToBattle=()=>{screen=state.mode==='end'?'result':'battle';};
+  const close=['back','返回',backToBattle];
   if(screen==='menu'){
     const rows=[close,['restart','重开',()=>openStage(state.mission)],['dock','舰队外观',()=>{screen='dock';}],
       ['music',`音乐：${battleAudio.settings.music?'开':'关'}`,()=>battleAudio.toggle('music')],
@@ -220,10 +222,19 @@ function drawMenu(){
   }else if(screen==='sidebar'){
     const returned=launchInfo.launch_from==='homepage'&&launchInfo.location==='sidebar_card';
     const rows=[close];
-    if(supportsSidebar)rows.unshift(['jump','打开抖音侧边栏',()=>tt.navigateToScene({
-      scene:'sidebar',fail:()=>{screen='battle';notify('请从抖音首页打开侧边栏');},
-    }),true]);
-    modal('从侧边栏继续玩',rows,returned?['已从侧边栏进入游戏']:['抖音首页 → 侧边栏 → 海岛战争']);
+    let description='从抖音首页侧边栏进入游戏即可解锁';
+    if(profile.sidebarSail===true){
+      description='已解锁，可在舰队外观中选择';
+    }else if(returned){
+      rows.unshift(['claim','领取潮汐帆',()=>{profile.sidebarSail=true;storeProgress();},true]);
+      description='已从侧边栏进入游戏';
+    }else if(supportsSidebar){
+      rows.unshift(['jump','前往首页侧边栏',()=>{
+        backToBattle();
+        tt.navigateToScene({scene:'sidebar',fail:()=>{screen='sidebar';}});
+      },true]);
+    }
+    modal('潮汐帆',rows,[description]);
   }else if(screen==='result'){
     const win=state.winner===1,next=state.mission+1;
     const nextRoute=levels[next]?.route;
